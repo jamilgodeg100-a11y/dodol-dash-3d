@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dodol Dash 3D: Chapter Zero</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#1a0f2e;
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; color:#fff; }
+  #game-canvas { position:fixed; inset:0; display:block; }
+  .overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:24px; z-index:10;
+    background:radial-gradient(ellipse at 50% 65%, rgba(26,15,46,.15), rgba(26,15,46,.72) 78%); }
+  .hidden { display:none !important; }
+  h1.title { font-size:clamp(38px,8vw,76px); font-weight:900; letter-spacing:.5px; line-height:1.02;
+    background:linear-gradient(180deg,#ffe9a8,#ffb347 55%,#ff7e5f); -webkit-background-clip:text;
+    background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 rgba(90,30,0,.55)); }
+  .subtitle { font-size:clamp(15px,3vw,22px); font-weight:700; letter-spacing:4px; color:#ffd9ec;
+    text-transform:uppercase; margin-top:6px; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .tagline { margin-top:16px; font-size:clamp(14px,2.6vw,18px); color:#fff3e0; max-width:560px;
+    text-shadow:0 1px 6px rgba(0,0,0,.8); }
+  .howto { margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:640px; }
+  .howto span { background:rgba(20,10,40,.62); border:1px solid rgba(255,200,140,.45); border-radius:999px;
+    padding:7px 14px; font-size:13.5px; font-weight:600; }
+  .howto b { color:#ffd166; }
+  button.big { margin-top:28px; font-size:clamp(18px,3.4vw,24px); font-weight:900; letter-spacing:1px;
+    color:#4a1c00; background:linear-gradient(180deg,#ffe29a,#ffb347); border:none; border-radius:999px;
+    padding:15px 46px; cursor:pointer; box-shadow:0 6px 0 #b85c1e, 0 12px 28px rgba(0,0,0,.45);
+    transition:transform .08s; }
+  button.big:hover { transform:translateY(-2px) scale(1.03); }
+  button.big:active { transform:translateY(3px); box-shadow:0 2px 0 #b85c1e; }
+  .credit { margin-top:22px; font-size:12.5px; color:rgba(255,240,220,.75); letter-spacing:1px; }
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:5; }
+  #hud-top { position:absolute; top:0; left:0; right:0; display:flex; justify-content:space-between;
+    align-items:flex-start; padding:14px 18px; }
+  .hud-box { background:rgba(20,10,40,.55); border:1px solid rgba(255,200,140,.4); border-radius:14px;
+    padding:8px 16px; backdrop-filter:blur(3px); }
+  #score { font-size:26px; font-weight:900; color:#ffe9a8; line-height:1; }
+  #combo { font-size:14px; font-weight:800; color:#ff9ecb; min-height:18px; }
+  #lives { font-size:22px; letter-spacing:3px; }
+  #progress-wrap { position:absolute; top:16px; left:50%; transform:translateX(-50%); width:min(420px,44vw);
+    text-align:center; }
+  #progress-labels { display:flex; justify-content:space-between; font-size:11px; font-weight:800;
+    letter-spacing:1px; color:#ffe9d2; text-shadow:0 1px 4px rgba(0,0,0,.8); margin-bottom:4px; }
+  #progress-track { height:10px; border-radius:999px; background:rgba(20,10,40,.6);
+    border:1px solid rgba(255,200,140,.5); overflow:hidden; }
+  #progress-fill { height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#7ed957,#ffd166,#ff7e5f,#4fc3f7); }
+  #banner { position:absolute; top:22%; left:0; right:0; text-align:center; opacity:0;
+    transition:opacity .35s; }
+  #banner .zone { font-size:clamp(30px,6vw,54px); font-weight:900; letter-spacing:2px; color:#fff;
+    text-shadow:0 3px 0 rgba(120,50,0,.6), 0 8px 26px rgba(0,0,0,.55); }
+  #banner .zone-sub { font-size:clamp(13px,2.4vw,17px); font-weight:700; color:#ffd9ec; letter-spacing:3px;
+    text-transform:uppercase; text-shadow:0 2px 8px rgba(0,0,0,.7); }
+  #toast { position:absolute; top:45%; left:0; right:0; text-align:center; font-size:22px; font-weight:900;
+    color:#ffd166; text-shadow:0 2px 10px rgba(0,0,0,.8); opacity:0; transition:opacity .2s; }
+  #mute-btn { position:absolute; bottom:16px; right:16px; pointer-events:auto; cursor:pointer;
+    background:rgba(20,10,40,.55); border:1px solid rgba(255,200,140,.4); color:#fff; border-radius:999px;
+    width:44px; height:44px; font-size:19px; }
+  #pause-note { position:absolute; bottom:16px; left:18px; font-size:12px; font-weight:700;
+    color:rgba(255,240,220,.8); text-shadow:0 1px 4px rgba(0,0,0,.8); }
+  .final-score { font-size:clamp(40px,8vw,68px); font-weight:900; color:#ffe9a8; margin-top:10px;
+    text-shadow:0 3px 0 rgba(90,30,0,.55); }
+  .final-stats { margin-top:8px; font-size:16px; color:#fff3e0; line-height:1.7; }
+  #prompt { position:absolute; bottom:17%; left:50%; transform:translateX(-50%); white-space:nowrap;
+    background:rgba(20,10,40,.68); border:1.5px solid rgba(255,209,102,.85); border-radius:999px;
+    padding:10px 22px; font-size:clamp(15px,3.4vw,21px); font-weight:900; letter-spacing:.5px;
+    color:#ffe9a8; text-shadow:0 2px 8px rgba(0,0,0,.8); opacity:0; transition:opacity .3s;
+    animation:promptBob 0.9s ease-in-out infinite alternate; }
+  @keyframes promptBob { from{ margin-bottom:0; } to{ margin-bottom:8px; } }
+  #floaters { position:absolute; inset:0; overflow:hidden; }
+  .floater { position:absolute; font-weight:900; font-size:19px; color:#ffd166; opacity:0;
+    text-shadow:0 2px 6px rgba(0,0,0,.85); transform:translate(-50%,-50%); will-change:transform,opacity; }
+  #speedlines { position:fixed; inset:0; pointer-events:none; z-index:4; opacity:0; transition:opacity .4s;
+    background:repeating-conic-gradient(from 0deg at 50% 55%, transparent 0deg 7deg,
+      rgba(255,255,255,.16) 7deg 8deg, transparent 8deg 15deg);
+    -webkit-mask-image:radial-gradient(ellipse at 50% 55%, transparent 52%, black 88%);
+            mask-image:radial-gradient(ellipse at 50% 55%, transparent 52%, black 88%); }
+  @media (max-width:640px){ #progress-wrap{ width:46vw; top:60px; } #progress-labels{flex-wrap:nowrap; white-space:nowrap;} #score{font-size:20px;}
+    #lives{font-size:16px;} .hud-box{padding:6px 11px;} #progress-labels{font-size:9px;}
+    #pause-note{display:none;} #toast{font-size:18px;} }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+<div id="speedlines"></div>
+
+<div id="hud" class="hidden">
+  <div id="hud-top">
+    <div class="hud-box"><div id="score">0</div><div id="combo"></div></div>
+    <div class="hud-box"><div id="lives">❤️❤️❤️</div></div>
+  </div>
+  <div id="progress-wrap">
+    <div id="progress-labels"><span>⛰️ PAPANDAYAN</span><span>SAYANG HEULANG 🏖️</span></div>
+    <div id="progress-track"><div id="progress-fill"></div></div>
+  </div>
+  <div id="banner"><div class="zone"></div><div class="zone-sub"></div></div>
+  <div id="toast"></div>
+  <div id="prompt"></div>
+  <div id="floaters"></div>
+  <div id="pause-note">P / Esc — pause</div>
+  <button id="mute-btn" title="Mute (M)">🔊</button>
+</div>
+
+<div id="start-screen" class="overlay">
+  <h1 class="title">DODOL DASH 3D</h1>
+  <div class="subtitle">Chapter Zero</div>
+  <p class="tagline">Dodi the dodol sweet sprints from the foot of Mount Papandayan,
+     through tea gardens and village warungs, all the way to Sayang Heulang beach.
+     Grab the glowing dodol, dodge the potholes — don't lose your hearts!</p>
+  <div class="howto">
+    <span><b>◀ ▶ / A D</b> switch lane</span>
+    <span><b>Space / ▲</b> jump ×2</span>
+    <span><b>▼</b> duck</span>
+    <span><b>Swipe / tap</b> on touch</span>
+  </div>
+  <button class="big" id="start-btn">▶ &nbsp;START RUNNING</button>
+  <div class="credit">A solo game from Garut, Indonesia · Tripothon S1.5 “Chapter Zero”</div>
+</div>
+
+<div id="end-screen" class="overlay hidden">
+  <h1 class="title" id="end-title">YOU MADE IT!</h1>
+  <div class="subtitle" id="end-sub">Sayang Heulang Beach</div>
+  <div class="final-score" id="end-score">0</div>
+  <div class="final-stats" id="end-stats"></div>
+  <button class="big" id="restart-btn">↻ &nbsp;RUN AGAIN</button>
+  <div class="credit">Dodol Dash 3D: Chapter Zero</div>
+</div>
+
+<div id="pause-screen" class="overlay hidden">
+  <h1 class="title">PAUSED</h1>
+  <p class="tagline">Dodi is catching his breath…</p>
+  <button class="big" id="resume-btn">▶ &nbsp;RESUME</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './lib/GLTFLoader.js';
+
+/* ================================================================
+   DODOL DASH 3D: CHAPTER ZERO — Tripothon S1.5 prototype skeleton
+   Placeholder geometry everywhere. Tripo Studio GLB assets plug in
+   through the ASSETS config below: set a path in ASSETS.glb and the
+   matching builder swaps the placeholder for the loaded model.
+   ================================================================ */
+
+// ---------- Tunables ----------
+const TRACK_LENGTH   = 4200;          // metres; ~3.5 min at the speed ramp below
+const LANE_X         = [-2.4, 0, 2.4];
+const SPEED_START    = 12, SPEED_MAX = 26;   // gentle open, beach finale fastest
+const GRAVITY        = -34, JUMP_V = 12.5;
+const ZONES = [ // [startFraction, name, subtitle, groundColor, fogColor]
+  [0.00, 'Mount Papandayan', 'Checkpoint · the run begins', 0x4a7c43, 0xf6c489],
+  [0.28, 'Tea Gardens',      'Checkpoint · green as far as you can see', 0x5da24a, 0xf7c98f],
+  [0.55, 'Warung Village',   'Checkpoint · smell that dodol?', 0x8a9a4b, 0xf9d29a],
+  [0.80, 'Sayang Heulang',   'Checkpoint · sea breeze, almost there!', 0xe6cf9a, 0xfbdca8],
+];
+
+// ---------- ASSETS: placeholder builders <-> Tripo GLB swap-in ----------
+// Later: ASSETS.glb.dodi = 'assets/dodi.glb' etc. (generated in Tripo Studio,
+// proof-of-use selected in the submission form). buildAsset() will load the GLB
+// with GLTFLoader, normalise its scale to `targetHeight`, and fall back to the
+// placeholder builder below if the file is missing.
+const ASSETS = {
+  glb: { dodi:'assets/dodi.glb', volcano:'assets/papandayan.glb',
+         pineTree:'assets/pine-tree.glb', teaBush:'assets/tea-bush.glb',
+         warung:'assets/warung.glb',
+         house:'assets/house.glb', palm:'assets/palm-tree.glb',
+         boat:'assets/boat.glb', umbrella:'assets/beach-umbrella.glb', treat:null,
+         crate:null, cone:null, barrier:null },
+  targetHeight: { dodi:1.4, volcano:62, pineTree:5.5, teaBush:1.4, warung:4.2, house:3.8,
+                  palm:5, boat:4.2, umbrella:2.6, treat:0.55, crate:1.1,
+                  cone:0.9, barrier:1.0 },
+  builders: {}, // filled below: name -> () => THREE.Group (placeholder)
+};
+
+// ---------- Renderer / scene ----------
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xf6c489, 60, 235);
+const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.1, 600);
+
+// Golden-hour sky dome (gradient shader, follows the player)
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(420, 24, 14),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite:false, fog:false,
+    uniforms: { top:{value:new THREE.Color(0x46589e)}, mid:{value:new THREE.Color(0xf59a56)},
+                bot:{value:new THREE.Color(0xffe0ae)} },
+    vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vP; uniform vec3 top,mid,bot;
+      void main(){ float h=normalize(vP).y;
+        vec3 c = h>0.18 ? mix(mid,top,smoothstep(0.18,0.65,h)) : mix(bot,mid,smoothstep(-0.08,0.18,h));
+        gl_FragColor=vec4(c,1.0); }`,
+  }));
+scene.add(sky);
+
+const hemi = new THREE.HemisphereLight(0xffe3c0, 0x4a5a3a, 0.95);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffb36b, 2.0);
+sun.position.set(-30, 38, 18);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left=-26; sun.shadow.camera.right=26;
+sun.shadow.camera.top=34;  sun.shadow.camera.bottom=-14;
+sun.shadow.camera.far=120; sun.shadow.bias=-0.0006;
+scene.add(sun); scene.add(sun.target);
+
+// ---------- Shared geometry / materials (no per-frame allocation) ----------
+const GEO = {
+  box: new THREE.BoxGeometry(1,1,1), sphere: new THREE.SphereGeometry(0.5,14,10),
+  cone: new THREE.ConeGeometry(0.5,1,12), cyl: new THREE.CylinderGeometry(0.5,0.5,1,12),
+  capsule: new THREE.CapsuleGeometry(0.42,0.62,6,14),
+  disc: new THREE.CircleGeometry(0.85,20),
+};
+const MAT = {};
+function mat(color, opts={}) {
+  const key = color + JSON.stringify(opts);
+  if (!MAT[key]) MAT[key] = new THREE.MeshStandardMaterial(
+    { color, roughness:0.85, metalness:0.0, ...opts });
+  return MAT[key];
+}
+function part(geo, material, x=0,y=0,z=0, sx=1,sy=1,sz=1, shadow=true) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x,y,z); m.scale.set(sx,sy,sz);
+  m.castShadow = shadow; m.receiveShadow = true;
+  return m;
+}
+// ---------- Placeholder builders (Tripo GLBs replace these) ----------
+ASSETS.builders.dodi = () => {           // Dodi: brown dodol capsule, pink scarf, sneakers
+  const g = new THREE.Group();
+  const body = part(GEO.capsule, mat(0x8a4b21), 0, 0.95, 0, 1.15, 1.25, 1.05);
+  const belly = part(GEO.sphere, mat(0xc98a4b), 0, 0.82, -0.34, 0.72, 0.95, 0.5);
+  const scarf = part(GEO.cyl, mat(0xff5d8f), 0, 1.52, 0, 0.86, 0.22, 0.86);
+  const scarfTail = part(GEO.box, mat(0xff5d8f), 0.3, 1.28, 0.42, 0.3, 0.62, 0.1);
+  scarfTail.rotation.x = 0.5;
+  const eyeW = mat(0xffffff), eyeB = mat(0x221408);
+  const eL = part(GEO.sphere, eyeW, -0.2, 1.32, -0.46, 0.24, 0.3, 0.14);
+  const eR = part(GEO.sphere, eyeW,  0.2, 1.32, -0.46, 0.24, 0.3, 0.14);
+  const pL = part(GEO.sphere, eyeB, -0.2, 1.32, -0.55, 0.11, 0.15, 0.08);
+  const pR = part(GEO.sphere, eyeB,  0.2, 1.32, -0.55, 0.11, 0.15, 0.08);
+  const cheek = mat(0xff9e7a);
+  const cL = part(GEO.sphere, cheek, -0.4, 1.12, -0.42, 0.2, 0.13, 0.08);
+  const cR = part(GEO.sphere, cheek,  0.4, 1.12, -0.42, 0.2, 0.13, 0.08);
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-0.55, 1.25, 0); armR.position.set(0.55, 1.25, 0);
+  armL.add(part(GEO.capsule, mat(0x8a4b21), 0, -0.3, 0, 0.42, 0.62, 0.42));
+  armR.add(part(GEO.capsule, mat(0x8a4b21), 0, -0.3, 0, 0.42, 0.62, 0.42));
+  const legL = new THREE.Group(), legR = new THREE.Group();
+  legL.position.set(-0.24, 0.42, 0); legR.position.set(0.24, 0.42, 0);
+  const shoe = mat(0xfff6ea), sole = mat(0xff5d8f);
+  for (const leg of [legL, legR]) {
+    leg.add(part(GEO.capsule, mat(0x6e3a18), 0, -0.16, 0, 0.4, 0.45, 0.4));
+    leg.add(part(GEO.box, shoe, 0, -0.36, -0.08, 0.34, 0.18, 0.58));
+    leg.add(part(GEO.box, sole, 0, -0.46, -0.08, 0.36, 0.07, 0.6));
+  }
+  g.add(body, belly, scarf, scarfTail, eL, eR, pL, pR, cL, cR, armL, armR, legL, legR);
+  g.userData.parts = { body, armL, armR, legL, legR, scarfTail };
+  return g;
+};
+ASSETS.builders.pineTree = () => {
+  const g = new THREE.Group();
+  g.add(part(GEO.cyl, mat(0x6e4525), 0, 0.8, 0, 0.36, 1.6, 0.36));
+  g.add(part(GEO.cone, mat(0x2e6b34), 0, 2.6, 0, 2.6, 3.2, 2.6));
+  g.add(part(GEO.cone, mat(0x37803f), 0, 4.1, 0, 1.9, 2.6, 1.9));
+  g.add(part(GEO.cone, mat(0x41954b), 0, 5.3, 0, 1.2, 1.9, 1.2));
+  return g;
+};
+ASSETS.builders.teaBush = () => {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++)
+    g.add(part(GEO.sphere, mat(i%2 ? 0x4c9440 : 0x57a84a), (i-1)*1.15, 0.55, 0, 1.5, 1.05, 1.5));
+  return g;
+};
+function hut(wallColor, roofColor, w=3.4, h=2.2, d=3) {
+  const g = new THREE.Group();
+  g.add(part(GEO.box, mat(wallColor), 0, h/2, 0, w, h, d));
+  const roof = part(GEO.cone, mat(roofColor), 0, h + 0.85, 0, w*1.55, 1.7, d*1.55);
+  roof.rotation.y = Math.PI/4; g.add(roof);
+  g.add(part(GEO.box, mat(0x4a2c14), 0, 0.85, -d/2 - 0.03, 0.85, 1.7, 0.08));
+  g.add(part(GEO.box, mat(0xffe9a8, {emissive:0xffc46b, emissiveIntensity:0.7}),
+             w*0.3, 1.35, -d/2 - 0.03, 0.65, 0.65, 0.08));
+  return g;
+}
+ASSETS.builders.house  = () => hut(0xf3e2c2, 0xb5522e);
+const warungPlaceholders = []; // every placeholder stall; Tripo GLB clones swap in on load
+ASSETS.builders.warung = () => {          // snack stall: awning + counter + crates + sign
+  const g = hut(0xffe3b3, 0x2e8b8b, 3.8, 2.3, 3.2);
+  warungPlaceholders.push(g);
+  const awn = part(GEO.box, mat(0xff5d8f), 0, 2.05, -2.15, 4.1, 0.12, 1.7);
+  awn.rotation.x = 0.32; g.add(awn);
+  g.add(part(GEO.box, mat(0x8a5a2e), 0, 0.55, -2.0, 3.4, 1.1, 0.7));
+  g.add(part(GEO.box, mat(0xffd166), -1.15, 1.32, -2.0, 0.62, 0.42, 0.55));
+  g.add(part(GEO.box, mat(0xff9e5f), -0.4, 1.32, -2.0, 0.62, 0.42, 0.55));
+  g.add(part(GEO.box, mat(0x7ed957), 0.4, 1.32, -2.0, 0.62, 0.42, 0.55));
+  g.add(part(GEO.box, mat(0xfff6ea), 0, 2.85, -1.72, 2.6, 0.55, 0.1));
+  g.add(part(GEO.box, mat(0xd63d5f), 0, 2.85, -1.79, 2.3, 0.34, 0.04));
+  return g;
+};
+ASSETS.builders.palm = () => {
+  const g = new THREE.Group();
+  const trunk = part(GEO.cyl, mat(0x9a6b3f), 0.35, 2.2, 0, 0.34, 4.6, 0.34);
+  trunk.rotation.z = -0.16; g.add(trunk);
+  for (let i = 0; i < 6; i++) {
+    const frond = part(GEO.cone, mat(0x3f9e4d), 0.72, 4.65, 0, 0.5, 2.9, 0.14);
+    frond.rotation.set(Math.cos(i)*1.15, i * Math.PI/3, Math.sin(i)*1.15);
+    g.add(frond);
+  }
+  g.add(part(GEO.sphere, mat(0x6e4525), 0.72, 4.35, 0.18, 0.34, 0.34, 0.34));
+  g.add(part(GEO.sphere, mat(0x6e4525), 0.55, 4.3, -0.2, 0.3, 0.3, 0.3));
+  return g;
+};
+ASSETS.builders.umbrella = () => {
+  const g = new THREE.Group();
+  g.add(part(GEO.cyl, mat(0xfff6ea), 0, 1.15, 0, 0.09, 2.3, 0.09));
+  g.add(part(GEO.cone, mat(0xff5d8f), 0, 2.45, 0, 3.4, 0.85, 3.4));
+  g.add(part(GEO.cone, mat(0xffffff), 0, 2.52, 0, 2.2, 0.6, 2.2));
+  return g;
+};
+ASSETS.builders.boat = () => {            // colourful fishing boat (jukung-ish)
+  const g = new THREE.Group();
+  const hull = part(GEO.box, mat(0x2e8b8b), 0, 0.45, 0, 1.5, 0.8, 4.6);
+  const bow = part(GEO.cone, mat(0xffd166), 0, 0.75, -2.9, 1.3, 1.9, 1.3);
+  bow.rotation.x = -Math.PI/2.4;
+  const cabin = part(GEO.box, mat(0xfff6ea), 0, 1.25, 0.7, 1.15, 0.95, 1.5);
+  const mast = part(GEO.cyl, mat(0x8a5a2e), 0, 2.2, -0.9, 0.1, 3.4, 0.1);
+  g.add(hull, bow, cabin, mast);
+  return g;
+};
+// Treat: glowing gold-pink dodol cube with halo sprite (unmistakably collectible)
+const haloTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  const grad = x.createRadialGradient(64,64,4,64,64,62);
+  grad.addColorStop(0,'rgba(255,230,160,0.95)'); grad.addColorStop(0.45,'rgba(255,150,200,0.5)');
+  grad.addColorStop(1,'rgba(255,120,190,0)');
+  x.fillStyle = grad; x.fillRect(0,0,128,128);
+  return new THREE.CanvasTexture(c);
+})();
+ASSETS.builders.treat = () => {
+  const g = new THREE.Group();
+  const cube = part(GEO.box, mat(0xffc93d, { emissive:0xff9d2e, emissiveIntensity:0.85 }),
+                    0, 0, 0, 0.52, 0.52, 0.52, false);
+  cube.rotation.set(0.6, 0.6, 0);
+  const core = part(GEO.sphere, mat(0xff5d8f, { emissive:0xff2e7a, emissiveIntensity:1.1 }),
+                    0, 0, 0, 0.34, 0.34, 0.34, false);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial(
+    { map:haloTex, transparent:true, depthWrite:false }));
+  halo.scale.set(2.1, 2.1, 1);
+  g.add(cube, core, halo);
+  g.userData.spin = cube;
+  return g;
+};
+// Obstacles (dark / red-striped = danger, per Bolu's Dodol Dash feedback).
+// Colour language is absolute: gold-pink glow = collect, red glow = avoid.
+const dangerGlowMat = new THREE.SpriteMaterial(
+  { map:haloTex, color:0xff3524, transparent:true, opacity:0.34, depthWrite:false });
+function dangerGlow(y=0.85, s=2.9) {
+  const sp = new THREE.Sprite(dangerGlowMat);
+  sp.position.y = y; sp.scale.set(s, s*0.8, 1);
+  return sp;
+}
+ASSETS.builders.pothole = () => {
+  const g = new THREE.Group();
+  const warn = part(GEO.disc, mat(0xd63d3d, {emissive:0x8f1414, emissiveIntensity:0.55}),
+                    0, 0.008, 0, 2.55, 1.85, 1, false);
+  warn.rotation.x = -Math.PI/2;
+  const hole = part(GEO.disc, mat(0x241a12), 0, 0.02, 0, 1.9, 1.35, 1, false);
+  hole.rotation.x = -Math.PI/2;
+  const rim = part(GEO.disc, mat(0x5a4632), 0, 0.012, 0, 2.25, 1.6, 1, false);
+  rim.rotation.x = -Math.PI/2;
+  g.add(warn, rim, hole);
+  return g;
+};
+// Heart refill: rare, one per zone, unmistakable pink heart + halo
+const heartTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.translate(64, 66); x.scale(2.6, 2.6);
+  x.beginPath();
+  x.moveTo(0, 12);
+  x.bezierCurveTo(-22, -4, -13, -20, 0, -9);
+  x.bezierCurveTo(13, -20, 22, -4, 0, 12);
+  x.closePath();
+  x.fillStyle = '#ff4d7e'; x.fill();
+  x.lineWidth = 2.4; x.strokeStyle = '#ffffff'; x.stroke();
+  x.beginPath(); x.arc(-6, -7, 3.4, 0, Math.PI*2);
+  x.fillStyle = 'rgba(255,255,255,0.85)'; x.fill();
+  return new THREE.CanvasTexture(c);
+})();
+ASSETS.builders.heart = () => {
+  const g = new THREE.Group();
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial(
+    { map:haloTex, color:0xff8fb5, transparent:true, depthWrite:false }));
+  halo.scale.set(2.6, 2.6, 1);
+  const heart = new THREE.Sprite(new THREE.SpriteMaterial(
+    { map:heartTex, transparent:true, depthWrite:false }));
+  heart.scale.set(1.25, 1.25, 1);
+  g.add(halo, heart);
+  return g;
+};
+ASSETS.builders.crate = () => {
+  const g = new THREE.Group();
+  g.add(part(GEO.box, mat(0x7a6a55), 0, 0.55, 0, 1.35, 1.1, 1.35));
+  g.add(part(GEO.box, mat(0xd63d3d), 0, 0.92, -0.69, 1.38, 0.24, 0.04));
+  g.add(part(GEO.box, mat(0xffffff), 0, 0.66, -0.69, 1.38, 0.24, 0.04));
+  g.add(part(GEO.box, mat(0xd63d3d), 0, 0.4, -0.69, 1.38, 0.24, 0.04));
+  g.add(dangerGlow());
+  return g;
+};
+ASSETS.builders.cone = () => {
+  const g = new THREE.Group();
+  g.add(part(GEO.box, mat(0x3a3a42), 0, 0.05, 0, 0.85, 0.1, 0.85));
+  g.add(part(GEO.cone, mat(0xe8483f), 0, 0.55, 0, 0.95, 1.0, 0.95));
+  g.add(part(GEO.cyl, mat(0xffffff), 0, 0.58, 0, 0.52, 0.22, 0.52));
+  g.add(dangerGlow());
+  return g;
+};
+ASSETS.builders.barrier = () => {         // low barrier: jump it
+  const g = new THREE.Group();
+  g.add(part(GEO.box, mat(0x3a3a42), -0.95, 0.35, 0, 0.18, 0.7, 0.3));
+  g.add(part(GEO.box, mat(0x3a3a42),  0.95, 0.35, 0, 0.18, 0.7, 0.3));
+  for (let i = 0; i < 4; i++)
+    g.add(part(GEO.box, mat(i%2 ? 0xffffff : 0xd63d3d), -0.84 + i*0.56, 0.72, 0, 0.56, 0.42, 0.14));
+  const lamp = part(GEO.sphere, mat(0xff2222, {emissive:0xff0000, emissiveIntensity:1.4}),
+                    0, 1.08, 0, 0.22, 0.22, 0.22, false);
+  g.add(lamp);
+  g.add(dangerGlow());
+  return g;
+};
+ASSETS.builders.sign = () => {            // overhead sign: duck under it
+  const g = new THREE.Group();
+  g.add(part(GEO.cyl, mat(0x4a4a55), -1.15, 1.5, 0, 0.14, 3, 0.14));
+  g.add(part(GEO.cyl, mat(0x4a4a55),  1.15, 1.5, 0, 0.14, 3, 0.14));
+  g.add(part(GEO.box, mat(0x2b2b33), 0, 1.95, 0, 2.5, 0.95, 0.16));
+  g.add(part(GEO.box, mat(0xffd166), 0, 1.95, -0.1, 2.2, 0.62, 0.04));
+  const arrow = part(GEO.cone, mat(0xd63d3d), 0, 1.88, -0.16, 0.55, 0.62, 0.1, false);
+  arrow.rotation.x = Math.PI; g.add(arrow);
+  g.add(dangerGlow());
+  return g;
+};
+function buildAsset(name) { return ASSETS.builders[name](); } // GLB swap point
+
+// ---------- World: ground, road, volcano backdrop, sea ----------
+const groundMat = mat(0x4a7c43);
+const ground = part(new THREE.PlaneGeometry(900, 420), groundMat, 0, -0.02, 0, 1, 1, 1, false);
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true;
+scene.add(ground);
+
+const roadTex = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#5d4a38'; x.fillRect(0,0,256,256);                    // packed-earth road
+  x.fillStyle = 'rgba(0,0,0,0.12)';
+  for (let i = 0; i < 260; i++) x.fillRect(Math.random()*256, Math.random()*256, 3, 3);
+  x.fillStyle = '#f7e8c8'; x.fillRect(6,0,7,256); x.fillRect(243,0,7,256); // edges
+  x.fillRect(84,18,7,92); x.fillRect(165,18,7,92);                     // lane dashes
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 30);
+  t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const road = part(new THREE.PlaneGeometry(8.6, 420),
+                  new THREE.MeshStandardMaterial({ map:roadTex, roughness:1 }),
+                  0, 0, 0, 1, 1, 1, false);
+road.rotation.x = -Math.PI/2; road.receiveShadow = true;
+scene.add(road);
+
+// Mount Papandayan backdrop (placeholder cone; Tripo volcano GLB later).
+// Lives in a group that follows the player; it shrinks/sinks as you leave it behind.
+const backdrop = new THREE.Group(); scene.add(backdrop);
+const volcano = new THREE.Group();
+let volcanoPlaceholder = [];
+{
+  const coneM = part(GEO.cone, mat(0x66755c), 0, 30, 0, 132, 64, 132, false);
+  const crater = part(GEO.cyl, mat(0x8a7a68), 0, 61, 0, 23, 5, 23, false);
+  volcanoPlaceholder = [coneM, crater]; // hidden once the Tripo Papandayan GLB loads; smoke stays
+  const smokeM = mat(0xffffff, { transparent:true, opacity:0.55 });
+  volcano.add(coneM, crater);
+  for (let i = 0; i < 5; i++)
+    volcano.add(part(GEO.sphere, smokeM, i*4-6, 68 + i*5, 0, 12+i*4, 7+i*2.4, 12+i*4, false));
+  volcano.position.set(-125, 0, -305);
+  backdrop.add(volcano);
+  // rolling hills both sides
+  const hillM = mat(0x55794a);
+  [[-120,-160,90,26],[130,-190,110,30],[-150,-60,80,20],[150,-40,90,22]].forEach(([x,z,w,h]) => {
+    const hill = part(GEO.sphere, hillM, x, -h*0.45, z, w, h, w*0.7, false);
+    backdrop.add(hill);
+  });
+  // low sun disc
+  const sunDisc = new THREE.Sprite(new THREE.SpriteMaterial(
+    { map:haloTex, color:0xffdf9e, transparent:true, depthWrite:false, fog:false }));
+  sunDisc.scale.set(150, 150, 1); sunDisc.position.set(-120, 52, -330);
+  backdrop.add(sunDisc);
+}
+// Sea on the right for the beach zone (follows player, fades in via position)
+const sea = part(new THREE.PlaneGeometry(190, 420),
+                 mat(0x35a8c4, { roughness:0.25, metalness:0.1 }), 108, 0.03, 0, 1, 1, 1, false);
+sea.rotation.x = -Math.PI/2; sea.visible = false;
+scene.add(sea);
+
+// Finish arch + beach warung at the end of the track
+const finishGroup = new THREE.Group();
+{
+  const warung = buildAsset('warung'); warung.position.set(7.5, 0, -6); warung.rotation.y = 0.5;
+  const poleL = part(GEO.cyl, mat(0xff5d8f), -4.6, 2.6, 0, 0.22, 5.2, 0.22);
+  const poleR = part(GEO.cyl, mat(0x2e8b8b),  4.6, 2.6, 0, 0.22, 5.2, 0.22);
+  const beam  = part(GEO.box, mat(0xffd166), 0, 5.1, 0, 9.8, 0.85, 0.3);
+  const beamIn= part(GEO.box, mat(0xd63d5f), 0, 5.1, -0.18, 9.2, 0.5, 0.05);
+  finishGroup.add(warung, poleL, poleR, beam, beamIn);
+  for (let i = 0; i < 7; i++) { // bunting flags
+    const f = part(GEO.cone, mat([0xff5d8f,0xffd166,0x2e8b8b,0x7ed957][i%4]),
+                   -3.9 + i*1.3, 4.45, 0, 0.55, 0.8, 0.06, false);
+    f.rotation.x = Math.PI; finishGroup.add(f);
+  }
+  finishGroup.position.z = -TRACK_LENGTH;
+  scene.add(finishGroup);
+}
+
+// ---------- Recycling scenery segments ----------
+const SEG_LEN = 12, SEG_COUNT = 26;
+const ZONE_PROPS = [ // [leftChoices, rightChoices] per zone
+  [['pineTree','pineTree','teaBush'], ['pineTree','teaBush']],
+  [['teaBush','teaBush','pineTree'],  ['teaBush','teaBush']],
+  [['house','warung','house'],        ['warung','house','pineTree']],
+  [['palm','umbrella','palm'],        ['umbrella','palm','boat']],
+];
+const segments = [];
+const propPlaceholders = { pineTree:[], teaBush:[], house:[], palm:[], boat:[], umbrella:[] };
+for (let i = 0; i < SEG_COUNT; i++) {
+  const g = new THREE.Group();
+  const variants = { left:{}, right:{} };
+  for (const side of ['left','right'])
+    for (const name of ['pineTree','teaBush','house','warung','palm','umbrella','boat']) {
+      const p = buildAsset(name);
+      p.visible = false;
+      p.position.x = (side === 'left' ? -1 : 1) * (name === 'boat' ? 18 : 8.5); if (name === 'boat') p.position.y = -0.18;
+      if (side === 'left') p.rotation.y = Math.PI;      // face the road
+      if (name === 'boat') p.rotation.y = side === 'left' ? 2.6 : 0.5;
+      if (propPlaceholders[name]) propPlaceholders[name].push(p);
+      variants[side][name] = p; g.add(p);
+    }
+  g.userData = { dist: i * SEG_LEN, variants };
+  scene.add(g); segments.push(g);
+}
+let seed = 1234567;
+function rand() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+function zoneAt(dist) {
+  const f = dist / TRACK_LENGTH;
+  let z = 0; for (let i = 0; i < ZONES.length; i++) if (f >= ZONES[i][0]) z = i;
+  return z;
+}
+function dressSegment(seg) {
+  const zone = zoneAt(seg.userData.dist);
+  for (const side of ['left','right']) {
+    const choices = ZONE_PROPS[zone][side === 'left' ? 0 : 1];
+    const pick = choices[Math.floor(rand() * choices.length)];
+    for (const name in seg.userData.variants[side]) {
+      const p = seg.userData.variants[side][name];
+      p.visible = name === pick;
+      if (p.visible) {
+        const s = 0.85 + rand() * 0.45;
+        p.scale.set(s, s, s);
+        if (name !== 'boat') p.position.x = (side === 'left' ? -1 : 1) * (7.6 + rand() * 3.4);
+        p.position.z = (rand() - 0.5) * 6;
+      }
+    }
+  }
+  seg.position.z = -seg.userData.dist;
+}
+segments.forEach(dressSegment);
+
+// ---------- Player ----------
+// player group carries position/lean/squash; inside it the placeholder Dodi
+// shows until the Tripo GLB loads, then swaps out (placeholder = fallback).
+const player = new THREE.Group();
+const placeholderDodi = buildAsset('dodi');
+player.add(placeholderDodi);
+player.userData.parts = placeholderDodi.userData.parts;
+scene.add(player);
+let dodiLoaded = false, papandayanLoaded = false, warungLoaded = false;
+const propLoaded = { pineTree:false, teaBush:false, house:false, palm:false, boat:false, umbrella:false };
+// Shared Tripo GLB loader: normalises to targetHeight (feet on y=0, centred XZ),
+// applies the material fix, hands back a wrap group; placeholder stays on error.
+function loadTripoGLB(path, targetHeight, onReady, opts = {}) {
+  new GLTFLoader().load(path, gltf => {
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const s = targetHeight / size.y;
+    model.scale.setScalar(s);
+    model.position.set(-center.x * s, -box.min.y * s, -center.z * s);
+    const wrap = new THREE.Group();
+    wrap.add(model);
+    model.traverse(o => { if (o.isMesh) {
+      o.castShadow = opts.shadow !== false; o.receiveShadow = false;
+      // Tripo's normal + metallic/roughness maps render near-black under
+      // Three.js standard lighting (verified headless, raw and optimized);
+      // keep the base colour only, stylised diffuse like the placeholder world.
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) {
+        m.normalMap = null; m.metalnessMap = null; m.roughnessMap = null;
+        m.metalness = 0; m.roughness = 0.55;
+        if (opts.noFog) m.fog = false;
+        m.needsUpdate = true;
+      }
+    } });
+    onReady(wrap);
+  }, undefined, err => console.warn(path + ' failed to load, keeping placeholder', err));
+}
+loadTripoGLB(ASSETS.glb.dodi, ASSETS.targetHeight.dodi, wrap => {
+  wrap.rotation.y = Math.PI; // Tripo models face +Z; runner heads -Z, camera behind
+  placeholderDodi.visible = false;
+  player.add(wrap);
+  dodiLoaded = true;
+});
+// Papandayan: swap the placeholder cone for the Tripo volcano at the same anchor;
+// smoke puffs and the recede-as-you-run behaviour (volcano group) are preserved.
+loadTripoGLB(ASSETS.glb.volcano, ASSETS.targetHeight.volcano, wrap => {
+  wrap.scale.set(1.35, 1, 1.35); // GLB is near-spherical; widen toward the cone's footprint
+  wrap.position.y = -7; // model base is a plateau disc; sink it into the ground
+  wrap.rotation.y = 0.6;       // show the crater/steam side toward the track
+  for (const p of volcanoPlaceholder) p.visible = false;
+  volcano.add(wrap);
+  papandayanLoaded = true;
+}, { shadow:false, noFog:true }); // backdrop sits beyond fog far; keep it readable
+// Warung: load once, clone into every placeholder stall (village segments + finish).
+// Clones share geometry/materials, so the pooled segments stay cheap.
+loadTripoGLB(ASSETS.glb.warung, ASSETS.targetHeight.warung, wrap => {
+  for (const stall of warungPlaceholders) {
+    for (const child of stall.children) child.visible = false;
+    const clone = wrap.clone();
+    clone.rotation.y = -Math.PI / 2; // model front (+Z) -> facing the road on both sides
+    stall.add(clone);
+  }
+  warungLoaded = true;
+});
+// Zone props (Tripo batch 2026-12-28): same clone-swap as warung, per prop type.
+// House front (+Z) is turned toward the road like the warung; the rest are
+// near-radially symmetric. Placeholder stays visible if a GLB fails to load.
+for (const name of Object.keys(propPlaceholders)) {
+  loadTripoGLB(ASSETS.glb[name], ASSETS.targetHeight[name], wrap => {
+    for (const holder of propPlaceholders[name]) {
+      for (const child of holder.children) child.visible = false;
+      const clone = wrap.clone();
+      if (name === 'house') clone.rotation.y = -Math.PI / 2;
+      holder.add(clone);
+    }
+    propLoaded[name] = true;
+  });
+}
+const P = { lane:1, x:0, y:0, vy:0, jumps:0, duckT:0, lean:0, runPhase:0,
+            coyoteT:0, jumpBufferT:0 };
+
+// ---------- Track items: treats + obstacles (deterministic layout, pooled) ----------
+const items = [];   // {dist, lane, kind, y, taken, passed}
+{
+  const add = (dist, lane, kind, y=0) => items.push({ dist, lane, kind, y, taken:false, passed:false });
+  const treatLine = (d, lane, n=5, arc=false) => {
+    for (let i = 0; i < n; i++)
+      add(d + i*3.2, lane, 'treat', arc ? 0.9 + Math.sin(i/(n-1)*Math.PI)*1.15 : 0.9);
+  };
+  // --- Scripted onboarding (first ~240 m): teach by doing, one verb at a time.
+  // Treat lines always mark the safe path; every obstacle is single-lane.
+  treatLine(34, 1, 5);                    // free treats: "gold-pink = collect"
+  add(82, 1, 'pothole');                  // JUMP prompt (treat arc over it)
+  treatLine(76, 1, 5, true);
+  treatLine(112, 2, 5);                   // guide right…
+  add(142, 1, 'barrier');                 // LANE prompt: blocked centre, treats show the way
+  treatLine(150, 2, 4);
+  add(196, 1, 'sign');                    // DUCK prompt
+  treatLine(206, 1, 5);
+  add(244, 0, 'crate'); add(244, 2, 'cone'); // first gentle pincer: centre stays free
+  treatLine(238, 1, 4);
+  // --- Procedural rest of track, fairness-audited:
+  // every obstacle row leaves a free lane within ONE lane of the previous
+  // row's free lane (lane change ≈0.3 s; row gaps below give ≥1 s even at
+  // top speed), so a reachable path always exists. Jumpable/duckable rows
+  // are passable in-lane too, which only adds options.
+  const kinds = ['pothole','crate','cone','barrier','sign'];
+  let d = 292, lastFree = 1;
+  while (d < TRACK_LENGTH - 60) {
+    const frac = d / TRACK_LENGTH;
+    const beach = frac > 0.8;
+    const r = rand();
+    if (r < (beach ? 0.48 : 0.34)) {      // treat line / arc (denser on the beach: reward finish)
+      const lane = Math.floor(rand()*3), n = 4 + Math.floor(rand()*4), arc = rand() < 0.35;
+      treatLine(d, lane, n, arc);
+      d += n*3.2 + (beach ? 9 : 14) + rand()*14;
+    } else {                              // obstacle row with a guaranteed reachable free lane
+      const free = Math.max(0, Math.min(2, lastFree + Math.floor(rand()*3) - 1));
+      const blocked = [0,1,2].filter(l => l !== free);
+      const first = blocked[Math.floor(rand()*2)];
+      add(d, first, kinds[Math.floor(rand()*kinds.length)]);
+      const doubleP = d < 900 ? 0.12 : 0.38;   // doubles stay rare early
+      if (rand() < doubleP)
+        add(d, blocked.find(l => l !== first), kinds[Math.floor(rand()*kinds.length)]);
+      lastFree = free;
+      d += 24 + frac*12 + rand()*16;      // gaps grow with speed: ≥~1.0 s between rows
+    }
+  }
+  // One heart refill per zone, on the racing line, clearly marked
+  for (const f of [0.16, 0.42, 0.68, 0.9])
+    add(Math.round(TRACK_LENGTH * f), 1, 'heart', 1.0);
+}
+items.sort((a,b) => a.dist - b.dist);
+const pools = {};
+for (const kind of ['treat','heart','pothole','crate','cone','barrier','sign']) {
+  pools[kind] = [];
+  const n = kind === 'treat' ? 42 : kind === 'heart' ? 3 : 10;
+  for (let i = 0; i < n; i++) {
+    const m = buildAsset(kind); m.visible = false; scene.add(m);
+    pools[kind].push({ mesh:m, item:null });
+  }
+}
+
+// ---------- Tiny synthesized sound (WebAudio, mutable) ----------
+let audioCtx = null, muted = false;
+function beep(freq, dur=0.12, type='sine', vol=0.16, slide=0) {
+  if (muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq+slide), audioCtx.currentTime+dur);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  } catch(e) { /* audio unavailable: stay silent */ }
+}
+function whoosh() {                       // filtered noise sweep for near-misses
+  if (muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const dur = 0.22, sr = audioCtx.sampleRate;
+    const buf = audioCtx.createBuffer(1, sr*dur, sr);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random()*2-1) * (1 - i/ch.length);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(500, audioCtx.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(2400, audioCtx.currentTime + dur);
+    const g = audioCtx.createGain(); g.gain.value = 0.2;
+    src.connect(bp).connect(g).connect(audioCtx.destination);
+    src.start();
+  } catch(e) { /* stay silent */ }
+}
+const SFX = {
+  treat:  combo => beep(660 + Math.min(combo,12)*45, 0.13, 'sine', 0.15, 320),
+  jump:   () => beep(340, 0.16, 'triangle', 0.14, 260),
+  duck:   () => beep(300, 0.12, 'triangle', 0.1, -140),
+  lane:   () => beep(480, 0.07, 'triangle', 0.07, 90),
+  hurt:   () => beep(190, 0.3, 'sawtooth', 0.16, -110),
+  heart:  () => { beep(659,0.14,'sine',0.15); setTimeout(()=>beep(988,0.24,'sine',0.15),110); },
+  near:   () => whoosh(),
+  banner: () => { beep(523,0.16,'triangle',0.13); setTimeout(()=>beep(784,0.22,'triangle',0.13),120); },
+  finish: () => [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.28,'triangle',0.15),i*140)),
+};
+// Synthesized music: cheerful C-major pentatonic loop, no external files.
+// Lookahead scheduler driven from animate(); starts on first user gesture
+// (startGame), respects the same mute as SFX.
+const MUSIC = { on:false, step:0, nextT:0,
+  // [melody semitone offset from C5 or -1 rest, bass root semitone from C3]
+  bars: [
+    [0,-1,4,-1, 7,-1,4,-1, 9,-1,7,4, 2,-1,-1,-1],
+    [0,-1,4,-1, 7,-1,9,-1, 12,-1,9,7, 4,-1,-1,-1],
+    [9,-1,7,-1, 4,-1,7,-1, 9,-1,12,9, 7,-1,4,-1],
+    [7,-1,4,-1, 2,-1,4,-1, 0,-1,-1,-1, -1,-1,-1,-1],
+  ],
+  roots: [0, -3, 5, 7],                   // C · A · F · G (semitones from C3)
+};
+function musicNote(freq, t, dur, type, vol) {
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function musicStart() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!MUSIC.on) { MUSIC.on = true; MUSIC.step = 0; MUSIC.nextT = audioCtx.currentTime + 0.08; }
+  } catch(e) { /* stay silent */ }
+}
+function musicTick() {
+  if (!MUSIC.on || muted || !audioCtx || G.mode !== 'playing') {
+    if (MUSIC.on && audioCtx) MUSIC.nextT = Math.max(MUSIC.nextT, audioCtx.currentTime + 0.05);
+    return;
+  }
+  const spb = 60 / (112 + Math.max(0, G.zone) * 5) / 2;   // 8th notes, tempo lifts per zone
+  while (MUSIC.nextT < audioCtx.currentTime + 0.18) {
+    const bar = Math.floor(MUSIC.step / 16) % 4, s = MUSIC.step % 16;
+    const mel = MUSIC.bars[bar][s];
+    if (mel >= 0)
+      musicNote(523.25 * Math.pow(2, mel/12), MUSIC.nextT, spb*1.7, 'triangle', 0.055);
+    if (s % 4 === 0)
+      musicNote(130.81 * Math.pow(2, MUSIC.roots[bar]/12), MUSIC.nextT, spb*3.4, 'sine', 0.075);
+    if (s % 8 === 4)                        // soft shaker tick
+      musicNote(6200, MUSIC.nextT, 0.03, 'square', 0.006);
+    MUSIC.step++; MUSIC.nextT += spb;
+  }
+}
+
+// ---------- Particles (preallocated pool, zero per-frame allocation) ----------
+const PMAX = 240;
+const pPos = new Float32Array(PMAX*3), pCol = new Float32Array(PMAX*3);
+const pVel = new Float32Array(PMAX*3), pLife = new Float32Array(PMAX);
+let pCursor = 0;
+const particleGeo = new THREE.BufferGeometry();
+particleGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+particleGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial(
+  { size:0.17, vertexColors:true, transparent:true, opacity:0.95, depthWrite:false }));
+particles.frustumCulled = false;
+scene.add(particles);
+const _c = new THREE.Color();
+function burst(x, y, z, colorHex, n=12, spread=2.6, up=2.4) {
+  _c.setHex(colorHex);
+  for (let k = 0; k < n; k++) {
+    const i = pCursor; pCursor = (pCursor + 1) % PMAX;
+    pPos[i*3] = x; pPos[i*3+1] = y; pPos[i*3+2] = z;
+    pVel[i*3]   = (Math.random()-0.5) * spread;
+    pVel[i*3+1] = Math.random() * up;
+    pVel[i*3+2] = (Math.random()-0.5) * spread + 1.2;
+    const jitter = 0.8 + Math.random() * 0.35;
+    pCol[i*3] = _c.r*jitter; pCol[i*3+1] = _c.g*jitter; pCol[i*3+2] = _c.b*jitter;
+    pLife[i] = 0.45 + Math.random() * 0.35;
+  }
+}
+function updateParticles(dt) {
+  let any = false;
+  for (let i = 0; i < PMAX; i++) {
+    if (pLife[i] <= 0) { pPos[i*3+1] = -50; continue; }
+    any = true;
+    pLife[i] -= dt;
+    pVel[i*3+1] -= 7.5 * dt;
+    pPos[i*3] += pVel[i*3]*dt; pPos[i*3+1] += pVel[i*3+1]*dt; pPos[i*3+2] += pVel[i*3+2]*dt;
+    if (pPos[i*3+1] < 0.04) { pPos[i*3+1] = 0.04; pVel[i*3+1] = 0; }
+  }
+  if (any) { particleGeo.attributes.position.needsUpdate = true;
+             particleGeo.attributes.color.needsUpdate = true; }
+}
+// Floating +score text (small DOM pool)
+const floaterPool = [];
+{
+  const wrap = document.getElementById('floaters');
+  for (let i = 0; i < 8; i++) {
+    const el = document.createElement('div');
+    el.className = 'floater'; wrap.appendChild(el);
+    floaterPool.push({ el, t:0, x:0, y:0 });
+  }
+}
+let floaterCursor = 0;
+const _v = new THREE.Vector3();
+function floatText(text, worldX, worldY, worldZ, color='#ffd166') {
+  _v.set(worldX, worldY, worldZ).project(camera);
+  const f = floaterPool[floaterCursor]; floaterCursor = (floaterCursor + 1) % floaterPool.length;
+  f.x = (_v.x * 0.5 + 0.5) * innerWidth;
+  f.y = (-_v.y * 0.5 + 0.5) * innerHeight;
+  f.t = 0.85;
+  f.el.textContent = text; f.el.style.color = color;
+}
+function updateFloaters(dt) {
+  for (const f of floaterPool) {
+    if (f.t <= 0) { f.el.style.opacity = 0; continue; }
+    f.t -= dt; f.y -= 46 * dt;
+    f.el.style.opacity = Math.min(1, f.t / 0.4);
+    f.el.style.transform = `translate(${f.x}px, ${f.y}px) translate(-50%,-50%) scale(${1 + (0.85-f.t)*0.25})`;
+    f.el.style.left = '0'; f.el.style.top = '0';
+  }
+}
+// Onboarding prompts: teach by doing, each fades after first successful use
+const taught = { lane:false, jump:false, duck:false };
+const promptEl = document.getElementById('prompt');
+let promptShown = '';
+function updatePrompt() {
+  let want = '';
+  if (G.mode === 'playing' && G.dist < 280) {
+    if (!taught.jump && G.dist > 42 && G.dist < 96) want = 'SPACE / TAP — JUMP! ⬆';
+    else if (!taught.lane && G.dist > 100 && G.dist < 156) want = '◀ ▶ — SWITCH LANE!';
+    else if (!taught.duck && G.dist > 158 && G.dist < 212) want = '▼ — DUCK!';
+    else if (G.dist <= 42) want = '🍬 Grab the glowing dodol!';
+  }
+  if (want !== promptShown) {
+    promptShown = want;
+    promptEl.textContent = want;
+    promptEl.style.opacity = want ? 1 : 0;
+  }
+}
+
+// ---------- Game state ----------
+const G = { mode:'menu', dist:0, speed:SPEED_START, score:0, combo:0, bestCombo:0,
+            lives:3, treats:0, invulnT:0, shakeT:0, zone:-1, time:0,
+            nearMisses:0, breatherT:0, landT:0 };
+const $ = id => document.getElementById(id);
+const hud = { score:$('score'), combo:$('combo'), lives:$('lives'),
+              fill:$('progress-fill'), banner:$('banner'), toast:$('toast') };
+let bannerT = 0, toastT = 0;
+function showBanner(zone) {
+  hud.banner.querySelector('.zone').textContent = ZONES[zone][1];
+  hud.banner.querySelector('.zone-sub').textContent = ZONES[zone][2];
+  hud.banner.style.opacity = 1; bannerT = 2.6; SFX.banner();
+}
+function showToast(text) { hud.toast.textContent = text; hud.toast.style.opacity = 1; toastT = 1.4; }
+function refreshHUD() {
+  hud.score.textContent = G.score.toLocaleString('en-US');
+  hud.combo.textContent = G.combo >= 2 ? `COMBO ×${Math.min(1 + Math.floor(G.combo/4), 5)}  (${G.combo})` : '';
+  hud.lives.textContent = '❤️'.repeat(Math.max(0,G.lives)) + '🖤'.repeat(Math.max(0,3-G.lives));
+  hud.fill.style.width = Math.min(100, G.dist/TRACK_LENGTH*100) + '%';
+}
+function resetGame() {
+  G.dist = 0; G.speed = SPEED_START; G.score = 0; G.combo = 0; G.bestCombo = 0;
+  G.lives = 3; G.treats = 0; G.invulnT = 0; G.shakeT = 0; G.zone = -1; G.time = 0;
+  G.nearMisses = 0; G.breatherT = 0; G.landT = 0;
+  P.lane = 1; P.x = 0; P.y = 0; P.vy = 0; P.jumps = 0; P.duckT = 0;
+  P.coyoteT = 0; P.jumpBufferT = 0;
+  for (const it of items) { it.taken = false; it.passed = false; it.mesh = null; }
+  pLife.fill(0); for (const f of floaterPool) f.t = 0;
+  for (const kind in pools) for (const slot of pools[kind]) { slot.item = null; slot.mesh.visible = false; }
+  seed = 987654;
+  segments.forEach((seg,i) => { seg.userData.dist = i*SEG_LEN; dressSegment(seg); });
+  player.visible = true; player.rotation.set(0, 0, 0); itemCursor = 0;
+  refreshHUD();
+}
+function startGame() {
+  resetGame(); G.mode = 'playing';
+  musicStart();                            // first interaction = audio unlock
+  $('start-screen').classList.add('hidden');
+  $('end-screen').classList.add('hidden');
+  $('pause-screen').classList.add('hidden');
+  $('hud').classList.remove('hidden');
+}
+function endGame(finished) {
+  G.mode = finished ? 'finished' : 'gameover';
+  if (finished) { G.score += G.lives * 500; SFX.finish(); }
+  $('end-title').textContent = finished ? 'YOU MADE IT! 🎉' : 'OH NO, DODI! 💫';
+  $('end-sub').textContent = finished ? 'Sayang Heulang Beach — warung time!'
+                                      : 'The dodol took one bump too many…';
+  $('end-score').textContent = G.score.toLocaleString('en-US');
+  $('end-stats').innerHTML =
+    `🍬 Dodol collected: <b>${G.treats}</b> &nbsp;·&nbsp; 🔥 Best combo: <b>${G.bestCombo}</b>` +
+    ` &nbsp;·&nbsp; 😮 Near misses: <b>${G.nearMisses}</b><br>` +
+    `📏 Distance: <b>${Math.round(Math.min(G.dist,TRACK_LENGTH))} m</b>` +
+    (finished ? ` &nbsp;·&nbsp; ❤️ Heart bonus: <b>+${G.lives*500}</b>` : '');
+  refreshHUD();
+  setTimeout(() => $('end-screen').classList.remove('hidden'), finished ? 900 : 500);
+}
+function togglePause(force) {
+  if (G.mode === 'playing' || force === true) {
+    if (G.mode !== 'playing') return;
+    G.mode = 'paused'; $('pause-screen').classList.remove('hidden');
+  } else if (G.mode === 'paused') {
+    G.mode = 'playing'; $('pause-screen').classList.add('hidden');
+  }
+}
+
+// ---------- Input ----------
+function moveLane(dir) {
+  if (G.mode !== 'playing') return;
+  const next = Math.max(0, Math.min(2, P.lane + dir));
+  if (next !== P.lane) { P.lane = next; taught.lane = true; SFX.lane(); }
+}
+function doJump() {
+  P.vy = JUMP_V * (P.jumps ? 0.92 : 1); P.jumps++; P.duckT = 0;
+  P.coyoteT = 0; P.jumpBufferT = 0; taught.jump = true; SFX.jump();
+}
+function jump() {
+  if (G.mode !== 'playing') return;
+  // Forgiving jumps: coyote time after leaving ground + input buffering
+  // (a press slightly before landing still jumps on touchdown).
+  if (P.jumps === 0 || P.coyoteT > 0 || P.jumps < 2) doJump();
+  else P.jumpBufferT = 0.14;
+}
+function duck() {
+  if (G.mode !== 'playing') return;
+  if (P.y > 0.1) P.vy = Math.min(P.vy, -16);       // slam down
+  P.duckT = 0.55; taught.duck = true; SFX.duck();
+}
+addEventListener('keydown', e => {
+  const k = e.key;
+  if ([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) e.preventDefault();
+  if (k === 'ArrowLeft' || k === 'a' || k === 'A') moveLane(-1);
+  else if (k === 'ArrowRight' || k === 'd' || k === 'D') moveLane(1);
+  else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') {
+    if (G.mode === 'menu' || G.mode === 'finished' || G.mode === 'gameover') startGame();
+    else jump();
+  }
+  else if (k === 'ArrowDown' || k === 's' || k === 'S') duck();
+  else if (k === 'p' || k === 'P' || k === 'Escape') togglePause();
+  else if (k === 'm' || k === 'M') toggleMute();
+});
+let touchStart = null;
+canvas.addEventListener('touchstart', e => {
+  const t = e.changedTouches[0];
+  touchStart = { x:t.clientX, y:t.clientY, t:performance.now() };
+}, { passive:true });
+canvas.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchStart.x, dy = t.clientY - touchStart.y;
+  touchStart = null;
+  if (G.mode !== 'playing') return;
+  if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+  else if (dy < -34) jump();
+  else if (dy > 34) duck();
+  else { // tap: left/right third = lane, middle = jump
+    const f = t.clientX / innerWidth;
+    if (f < 0.34) moveLane(-1); else if (f > 0.66) moveLane(1); else jump();
+  }
+}, { passive:true });
+function toggleMute() {
+  muted = !muted;
+  $('mute-btn').textContent = muted ? '🔇' : '🔊';
+}
+$('mute-btn').addEventListener('click', e => { e.stopPropagation(); toggleMute(); });
+$('start-btn').addEventListener('click', startGame);
+$('restart-btn').addEventListener('click', startGame);
+$('resume-btn').addEventListener('click', () => togglePause());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G.mode === 'playing') togglePause(true);
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- Update ----------
+const tmpColor = new THREE.Color(), tmpColor2 = new THREE.Color();
+let itemCursor = 0;
+function updateItems() {
+  // release pooled meshes whose item is behind us / taken
+  for (const kind in pools) for (const slot of pools[kind]) {
+    if (slot.item && (slot.item.taken || slot.item.dist < G.dist - 14)) {
+      slot.item.mesh = null; slot.item = null; slot.mesh.visible = false;
+    }
+  }
+  // assign meshes to items entering the view window (items sorted by dist)
+  while (itemCursor < items.length && items[itemCursor].dist < G.dist - 14) itemCursor++;
+  for (let i = itemCursor; i < items.length; i++) {
+    const it = items[i];
+    if (it.dist > G.dist + 150) break;
+    if (it.taken || it.mesh) continue;
+    const slot = pools[it.kind].find(s => !s.item);
+    if (!slot) continue;
+    slot.item = it; it.mesh = slot.mesh;
+    slot.mesh.visible = true;
+    slot.mesh.position.set(LANE_X[it.lane],
+      (it.kind === 'treat' || it.kind === 'heart') ? it.y : 0, -it.dist);
+  }
+}
+function collide() {
+  for (let i = itemCursor; i < items.length; i++) {
+    const it = items[i];
+    if (it.dist > G.dist + 1.2) break;
+    // Near-miss: slipped past an obstacle in the adjacent lane untouched
+    if (!it.taken && !it.passed && it.kind !== 'treat' && it.kind !== 'heart' &&
+        it.dist < G.dist - 0.95) {
+      it.passed = true;
+      if (Math.abs(it.lane - P.lane) === 1 && Math.abs(P.x - LANE_X[it.lane]) < 3.4 &&
+          G.invulnT <= 0 && G.dist > 60) {
+        G.nearMisses++; G.score += 10;
+        SFX.near();
+        floatText('+10 Close!', LANE_X[it.lane], 1.7, -it.dist, '#aef3ff');
+        if (toastT <= 0) showToast('😮 Close! +10');
+        refreshHUD();
+      }
+      continue;
+    }
+    if (it.taken || Math.abs(it.dist - G.dist) > 0.95) continue;
+    if (Math.abs(P.x - LANE_X[it.lane]) > 1.15) continue;
+    if (it.kind === 'treat' || it.kind === 'heart') {
+      if (Math.abs((P.y + 0.95) - it.y) < 1.25) {
+        it.taken = true;
+        if (it.kind === 'heart') {
+          if (G.lives < 3) { G.lives++; showToast('❤️ +1 heart!'); }
+          else { G.score += 250; showToast('❤️ Full hearts! +250'); }
+          burst(P.x, P.y + 1.3, -G.dist, 0xff4d7e, 18, 3, 3);
+          floatText('❤️', P.x, P.y + 2.1, -G.dist, '#ff8fb5');
+          SFX.heart();
+        } else {
+          G.treats++; G.combo++;
+          G.bestCombo = Math.max(G.bestCombo, G.combo);
+          const mult = Math.min(1 + Math.floor(G.combo/4), 5);
+          G.score += 50 * mult;
+          burst(LANE_X[it.lane], it.y, -it.dist, 0xffc93d, 10, 2.4, 2.2);
+          burst(LANE_X[it.lane], it.y, -it.dist, 0xff5d8f, 6, 1.8, 1.8);
+          floatText('+' + (50 * mult), LANE_X[it.lane], it.y + 0.7, -it.dist);
+          SFX.treat(G.combo);
+          if (G.combo > 0 && G.combo % 12 === 0) showToast(`🔥 ${G.combo} COMBO!`);
+        }
+        refreshHUD();
+      }
+      continue;
+    }
+    // obstacle height rules
+    let hit = false;
+    if (it.kind === 'pothole') hit = P.y < 0.45;
+    else if (it.kind === 'sign') hit = P.duckT <= 0 && P.y < 1.9;
+    else hit = P.y < 1.05;                       // crate / cone / barrier: jump them
+    if (hit && G.invulnT <= 0) {
+      it.taken = true;
+      G.lives--; G.combo = 0; G.invulnT = 1.6; G.shakeT = 0.45;
+      SFX.hurt(); refreshHUD();
+      if (G.lives <= 0) { endGame(false); return; }
+      showToast('💥 Ouch! ' + G.lives + (G.lives === 1 ? ' heart' : ' hearts') + ' left');
+    }
+  }
+}
+const speedlinesEl = document.getElementById('speedlines');
+const clock = new THREE.Clock();
+let menuAngle = 0;
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  if (G.mode === 'playing') {
+    G.time += dt;
+    // Difficulty curve: gentle 12 m/s open, per-zone ramp, brief breather
+    // after each checkpoint banner, fastest on the beach finale.
+    const frac = Math.min(1, G.dist / TRACK_LENGTH);
+    let target = SPEED_START + (SPEED_MAX - SPEED_START) * Math.pow(frac, 0.92);
+    if (G.breatherT > 0) { G.breatherT -= dt; target *= 0.84; }
+    G.speed += (target - G.speed) * Math.min(1, dt * 1.8);
+    G.dist += G.speed * dt;
+    G.score += Math.round(G.speed * dt * 2);
+    if (G.invulnT > 0) G.invulnT -= dt;
+    if (G.shakeT > 0) G.shakeT -= dt;
+    if (G.landT > 0) G.landT -= dt;
+    if (P.jumpBufferT > 0) P.jumpBufferT -= dt;
+    if (G.dist >= TRACK_LENGTH) { G.dist = TRACK_LENGTH; endGame(true); }
+    const zone = zoneAt(G.dist);
+    if (zone !== G.zone) {
+      const first = G.zone === -1;
+      G.zone = zone; showBanner(zone);
+      if (!first) { G.breatherT = 2.4; showToast('✓ Checkpoint — ' + ZONES[zone][1]); }
+    }
+    refreshHUD();
+  }
+  musicTick();
+  updatePrompt();
+  updateParticles(dt);
+  updateFloaters(dt);
+  if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) hud.banner.style.opacity = 0; }
+  if (toastT > 0)  { toastT  -= dt; if (toastT  <= 0) hud.toast.style.opacity  = 0; }
+
+  // player physics + animation
+  if (G.mode === 'playing' || G.mode === 'finished') {
+    P.x += (LANE_X[P.lane] - P.x) * Math.min(1, dt * 13);   // snappy, not instant
+    P.lean = THREE.MathUtils.clamp((LANE_X[P.lane] - P.x) * -0.16, -0.4, 0.4);
+    if (P.y > 0 || P.vy > 0) {
+      P.vy += GRAVITY * dt; P.y += P.vy * dt;
+      if (P.coyoteT > 0) P.coyoteT -= dt;
+      if (P.y <= 0) {
+        const hard = P.vy < -7;
+        P.y = 0; P.vy = 0; P.jumps = 0; P.coyoteT = 0.12;
+        if (hard) {                       // landing dust + camera dip
+          G.landT = 0.22;
+          burst(P.x, 0.12, -G.dist, 0xd9c39a, 12, 3.2, 1.1);
+        }
+        if (P.jumpBufferT > 0 && G.mode === 'playing') doJump();  // buffered press
+      }
+    } else P.coyoteT = 0.12;
+    if (P.duckT > 0) P.duckT -= dt;
+    P.runPhase += dt * (G.mode === 'playing' ? G.speed * 0.62 : 6);
+  }
+  const parts = player.userData.parts;
+  const airborne = P.y > 0.05, ducking = P.duckT > 0 && !airborne;
+  player.position.set(P.x, P.y + (airborne || ducking ? 0 : Math.abs(Math.sin(P.runPhase)) * 0.09), -G.dist);
+  player.rotation.z = P.lean;
+  player.rotation.x = ducking ? -0.55 : (airborne ? THREE.MathUtils.clamp(-P.vy * 0.016, -0.35, 0.45) : 0.06);
+  const squash = ducking ? 0.62 : 1 + Math.sin(P.runPhase * 2) * 0.03;
+  player.scale.set(2 - squash > 1.25 ? 1.18 : 1, squash, 1);
+  if (parts) {
+    const swing = airborne ? 0.9 : Math.sin(P.runPhase) * 0.95;
+    parts.armL.rotation.x = swing;  parts.armR.rotation.x = -swing;
+    parts.legL.rotation.x = airborne ? 0.55 : -Math.sin(P.runPhase) * 1.05;
+    parts.legR.rotation.x = airborne ? -0.35 : Math.sin(P.runPhase) * 1.05;
+    parts.scarfTail.rotation.x = 0.5 + Math.sin(t * 7) * 0.18;
+  }
+  player.visible = !(G.invulnT > 0 && Math.floor(t * 14) % 2 === 0);
+
+  // world follows the player
+  const pz = -G.dist;
+  ground.position.z = pz - 150; road.position.z = pz - 150;
+  roadTex.offset.y = (G.dist / 14) % 1;
+  sky.position.set(0, 0, pz);
+  backdrop.position.z = pz;
+  const leave = Math.min(1, G.dist / (TRACK_LENGTH * 0.55));
+  volcano.position.set(-102 - leave * 80, -leave * 30, -290 - leave * 110);
+  sea.visible = G.zone >= 3;
+  if (sea.visible) sea.position.z = pz - 150;
+  sun.position.set(P.x - 30, 38, pz + 18);
+  sun.target.position.set(P.x, 0, pz - 12);
+
+  // zone-tinted ground + fog
+  const zone = Math.max(0, zoneAt(G.dist));
+  tmpColor.setHex(ZONES[zone][3]); groundMat.color.lerp(tmpColor, Math.min(1, dt * 1.6));
+  tmpColor2.setHex(ZONES[zone][4]); scene.fog.color.lerp(tmpColor2, Math.min(1, dt * 1.6));
+
+  // recycle scenery segments
+  for (const seg of segments) {
+    while (seg.userData.dist < G.dist - SEG_LEN * 2) {
+      seg.userData.dist += SEG_LEN * SEG_COUNT;
+      dressSegment(seg);
+    }
+  }
+  updateItems();
+  // spin / bob visible treats
+  for (const slot of pools.treat) {
+    if (!slot.item) continue;
+    slot.mesh.rotation.y += dt * 3.4;
+    slot.mesh.position.y = slot.item.y + Math.sin(t * 3.2 + slot.item.dist) * 0.12;
+  }
+  for (const slot of pools.heart) {
+    if (!slot.item) continue;
+    const pulse = 1 + Math.sin(t * 4.5) * 0.1;
+    slot.mesh.scale.set(pulse, pulse, 1);
+    slot.mesh.position.y = slot.item.y + Math.sin(t * 2.6 + slot.item.dist) * 0.14;
+  }
+  if (G.mode === 'playing') collide();
+
+  // camera
+  if (G.mode === 'menu') {
+    if (Math.abs(camera.fov - 62) > 0.02) { camera.fov = 62; camera.updateProjectionMatrix(); }
+    speedlinesEl.style.opacity = 0;
+    menuAngle += dt * 0.24;
+    camera.position.set(Math.sin(menuAngle) * 6.4, 2.6 + Math.sin(t * 0.7) * 0.35, pz + Math.cos(menuAngle) * 6.4);
+    camera.lookAt(0, 1.15, pz);
+    player.position.set(0, Math.abs(Math.sin(t * 3.4)) * 0.14, pz);
+    player.rotation.y = 0; // face -Z; menu camera orbits to show all sides
+    if (parts) { parts.armL.rotation.x = Math.sin(t*3.4)*0.7; parts.armR.rotation.x = -Math.sin(t*3.4)*0.7;
+                 parts.legL.rotation.x = -Math.sin(t*3.4)*0.8; parts.legR.rotation.x = Math.sin(t*3.4)*0.8; }
+  } else {
+    // static GLB has no rig: procedural waddle sells the run cycle
+    player.rotation.y = (dodiLoaded && G.mode === 'playing' && !airborne)
+      ? Math.sin(P.runPhase) * 0.09 : 0;
+    const shake = G.shakeT > 0 ? (Math.random() - 0.5) * G.shakeT * 0.9 : 0;
+    const dip = G.landT > 0 ? Math.sin((0.22 - G.landT) / 0.22 * Math.PI) * 0.16 : 0;
+    camera.position.set(P.x * 0.55 + shake, 4.7 + P.y * 0.32 + shake - dip, pz + 8.4);
+    camera.lookAt(P.x * 0.8, 1.6 + P.y * 0.4, pz - 12);
+    // Speed feel: FOV widens with pace, extra kick at combo ×5 + speed lines
+    const mult = Math.min(1 + Math.floor(G.combo/4), 5);
+    const speedF = THREE.MathUtils.clamp((G.speed - 17) / 9, 0, 1);
+    const wantFov = 62 + speedF * 6 + (mult >= 5 && G.mode === 'playing' ? 3.5 : 0);
+    if (Math.abs(camera.fov - wantFov) > 0.02) {
+      camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 3.5);
+      camera.updateProjectionMatrix();
+    }
+    speedlinesEl.style.opacity =
+      (G.mode === 'playing' && (speedF > 0.55 || mult >= 5)) ? 0.55 : 0;
+  }
+  renderer.render(scene, camera);
+}
+resetGame();
+G.mode = 'menu';
+renderer.setAnimationLoop(animate);
+
+// Testing / automation hooks (also handy for the demo-video capture later)
+window.__game = {
+  start: startGame,
+  get dodiLoaded() { return dodiLoaded; },
+  get papandayanLoaded() { return papandayanLoaded; },
+  get warungLoaded() { return warungLoaded; },
+  get propLoaded() { return { ...propLoaded }; },
+  get state() { return { mode:G.mode, dist:Math.round(G.dist), score:G.score,
+                         lives:G.lives, treats:G.treats, combo:G.combo,
+                         zone:G.zone, speed:+G.speed.toFixed(1),
+                         nearMisses:G.nearMisses, prompt:promptShown,
+                         taught:{...taught}, musicOn:MUSIC.on, fov:+camera.fov.toFixed(1) }; },
+  warp: d => { G.dist = d; itemCursor = 0;
+               for (const it of items) if (it.dist < d - 2) it.passed = true; },
+  debug: { G, P, items, moveLane, jump, duck },  // scripted playtests / trailer shots
+};
+</script>
+</body>
+</html>
